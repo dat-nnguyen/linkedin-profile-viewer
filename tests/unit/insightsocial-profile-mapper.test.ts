@@ -46,6 +46,74 @@ describe("mapInsightSocialProfile", () => {
   });
 
   it.each([
+    {
+      label: "maps experience entries with missing fields",
+      background: { experiences: [{ title: "  Engineer  " }, { company: "Example Corp" }] },
+      expected: [
+        { title: "Engineer", company: null },
+        { title: null, company: "Example Corp" },
+      ],
+    },
+    {
+      label: "preserves a confirmed empty experience list",
+      background: { experiences: [] },
+      expected: [],
+    },
+    {
+      label: "marks a missing experience list as unavailable",
+      background: {},
+      expected: null,
+    },
+    {
+      label: "marks an experience list with invalid source types as unavailable",
+      background: { experiences: [{ title: 42 }] },
+      expected: null,
+    },
+  ])("$label", ({ background, expected }) => {
+    const input = { ...payload, data: { author, background } };
+
+    expect(mapInsightSocialProfile(input)).toMatchObject({
+      profileUrl: author.url,
+      experience: expected,
+    });
+  });
+
+  it.each([
+    {
+      label: "maps education entries with missing fields",
+      background: {
+        educations: [{ school: "  Example University  " }, { degree: "Bachelor of Science" }],
+      },
+      expected: [
+        { school: "Example University", degree: null },
+        { school: null, degree: "Bachelor of Science" },
+      ],
+    },
+    {
+      label: "preserves a confirmed empty education list",
+      background: { educations: [] },
+      expected: [],
+    },
+    {
+      label: "marks a missing education list as unavailable",
+      background: {},
+      expected: null,
+    },
+    {
+      label: "marks an education list with invalid source types as unavailable",
+      background: { educations: [{ school: 42 }] },
+      expected: null,
+    },
+  ])("$label", ({ background, expected }) => {
+    const input = { ...payload, data: { author, background } };
+
+    expect(mapInsightSocialProfile(input)).toMatchObject({
+      profileUrl: author.url,
+      education: expected,
+    });
+  });
+
+  it.each([
     { label: "a null payload", input: null },
     { label: "an unsuccessful response", input: { ...payload, success: false } },
     { label: "a missing author", input: { ...payload, data: {} } },

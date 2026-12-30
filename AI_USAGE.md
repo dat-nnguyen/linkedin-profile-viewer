@@ -29,3 +29,7 @@ At the developer's request, Codex expanded the provider error integration test t
 The developer wrote the initial InsightSocial identity mapper. Codex reviewed it, added JSDoc for the mapper and lookup boundaries, documented the unverified fixture keys, and added unit tests for valid and invalid synthetic payloads.
 
 The developer added the schemas for headline and photo. Codex added tests that exposed discarded parse results and connected each result to the mapped profile. The tests verify that an invalid headline or photo does not discard the other valid field.
+
+The developer wrote experience mapping. Codex fixed the field and method spellings, restored the existing headline and photo mapping, and tested experience items, empty lists, missing lists, and invalid source field types with synthetic data.
+
+The developer implemented education mapping. Codex reviewed the input schema and mapper, updated the JSDoc, and added synthetic unit tests for partial education items, empty or missing lists, and invalid source field types.
