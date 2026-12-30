@@ -1,0 +1,17 @@
+# AI usage
+
+ChatGPT assisted with planning and comparing data sources and stack options. The developer discarded the proposed database, ORM, and app authentication because the viewer has no accounts or persistent profile history.
+
+Codex helped build the initial Fetch and Cheerio PoC and its checks against synthetic HTML on localhost. The developer inspected the live redirect's `Location` header and found that LinkedIn removed the trailing slash. Codex corrected its initial URL normalization and updated the test. The next request returned `999`, so profile retrieval and field coverage remain unverified.
+
+Codex checked PDL's request and field documentation and added a credential-free environment example and a PDL coverage probe with synthetic response tests. The probe measures job title separately from the premium headline field.
+
+Codex ran a temporary Puppeteer comparison on synthetic localhost HTML, using the same Cheerio parser for the raw response and rendered DOM. It recorded local field counts and timings in the README.
+
+The developer wrote the application URL validator. Codex reviewed it, then added exact hostname validation and handled malformed percent escapes at the developer's request. Codex added a Vitest suite under `tests/unit` and verified all 15 cases and TypeScript type checking.
+
+Codex added ESLint and a GitHub Actions workflow for clean npm installs, lint, TypeScript checking, and unit tests. Codex switched from ESLint 9 to ESLint 10 after npm flagged version 9 as unsupported.
+
+The developer created the Express app and server entry point. Codex fixed the missing validator import, the `typeof input` guard, and the Express handler annotations. Codex added Supertest coverage for the lookup route and updated the test command to include it.
+
+The developer wrote and exported the Zod profile schema and inferred TypeScript type. Codex reviewed the schema, reused the LinkedIn URL validator, added HTTPS photo validation and nested schemas for experience and education, and tested them with synthetic profiles.
