@@ -23,3 +23,7 @@ At the developer's request, Codex separated Express setup, HTTP handling, and lo
 The developer defined the provider error. Codex corrected its class name and type-only import, then added the integration test for `PROFILE_NOT_FOUND` ahead of the HTTP mapping.
 
 The developer added the service check for typed provider errors. Codex included the provider error code in the service result type and mapped `PROFILE_NOT_FOUND` to HTTP 404 in the controller.
+
+At the developer's request, Codex expanded the provider error integration test to cover 403, 404, 429, and 504 with synthetic provider errors. The developer implemented the remaining error codes and HTTP mappings.
+
+The developer wrote the initial InsightSocial identity mapper. Codex reviewed it, added JSDoc for the mapper and lookup boundaries, documented the unverified fixture keys, and added unit tests for valid and invalid synthetic payloads.
