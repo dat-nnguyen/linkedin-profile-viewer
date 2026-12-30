@@ -8,7 +8,7 @@ const author = {
 const payload = { success: true, data: { author } };
 
 describe("mapInsightSocialProfile", () => {
-  it("maps the returned identity and leaves unmapped fields unavailable", () => {
+  it("maps the returned identity when headline and photo are absent", () => {
     expect(mapInsightSocialProfile(payload)).toEqual({
       profileUrl: author.url,
       fullName: "Example Person",
@@ -17,6 +17,31 @@ describe("mapInsightSocialProfile", () => {
       experience: null,
       education: null,
       skills: null,
+    });
+  });
+
+  it.each([
+    {
+      label: "trims the headline and preserves an HTTPS photo",
+      fields: { headline: "  Software Engineer  ", photo_url: "https://example.test/profile.jpg" },
+      expected: { headline: "Software Engineer", photoUrl: "https://example.test/profile.jpg" },
+    },
+    {
+      label: "preserves a valid headline when the photo uses HTTP",
+      fields: { headline: "Software Engineer", photo_url: "http://example.test/profile.jpg" },
+      expected: { headline: "Software Engineer", photoUrl: null },
+    },
+    {
+      label: "preserves a valid photo when the headline is blank",
+      fields: { headline: "   ", photo_url: "https://example.test/profile.jpg" },
+      expected: { headline: null, photoUrl: "https://example.test/profile.jpg" },
+    },
+  ])("$label", ({ fields, expected }) => {
+    const input = { ...payload, data: { author: { ...author, ...fields } } };
+
+    expect(mapInsightSocialProfile(input)).toMatchObject({
+      profileUrl: author.url,
+      ...expected,
     });
   });
 
