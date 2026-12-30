@@ -4,6 +4,7 @@ import { lookupProfile, type ProfileLookupError } from "../services/profile-serv
 
 const errorStatus: Record<ProfileLookupError, number> = {
   INVALID_URL: 400,
+  PROFILE_NOT_FOUND: 404,
   INVALID_SOURCE_RESPONSE: 502,
   SOURCE_UNAVAILABLE: 503,
 };

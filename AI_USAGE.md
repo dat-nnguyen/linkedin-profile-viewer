@@ -19,3 +19,7 @@ The developer wrote and exported the Zod profile schema and inferred TypeScript 
 At the developer's request, Codex added integration tests for the provider-backed lookup using synthetic profiles. The tests cover canonical URLs, response validation, mismatched profiles, provider rejections, and completeness metadata. The developer is implementing the remaining route behavior.
 
 At the developer's request, Codex separated Express setup, HTTP handling, and lookup logic into an app, controller, and service. Codex moved the identity check after successful Zod parsing, completed the response metadata, and added coverage for a missing optional photo.
+
+The developer defined the provider error. Codex corrected its class name and type-only import, then added the integration test for `PROFILE_NOT_FOUND` ahead of the HTTP mapping.
+
+The developer added the service check for typed provider errors. Codex included the provider error code in the service result type and mapped `PROFILE_NOT_FOUND` to HTTP 404 in the controller.

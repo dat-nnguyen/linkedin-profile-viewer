@@ -1,11 +1,16 @@
 import { ProfileSchema, type Profile } from "../profile.schema.ts";
-import type { ProfileProvider } from "../providers/profile-provider.ts";
+import {
+  ProfileProviderError,
+  type ProfileProvider,
+  type ProfileProviderErrorCode,
+} from "../providers/profile-provider.ts";
 import { normalizeProfileUrl } from "../validators/profile-url.ts";
 
 export type ProfileLookupError =
   | "INVALID_URL"
   | "INVALID_SOURCE_RESPONSE"
-  | "SOURCE_UNAVAILABLE";
+  | "SOURCE_UNAVAILABLE"
+  | ProfileProviderErrorCode;
 
 interface ProfileResponse {
   data: Profile;
@@ -34,7 +39,8 @@ export async function lookupProfile(
   input: unknown,
   provider?: ProfileProvider,
 ): Promise<ProfileLookupResult> {
-  const profileUrl = typeof input === "string" ? normalizeProfileUrl(input) : null;
+  const profileUrl =
+    typeof input === "string" ? normalizeProfileUrl(input) : null;
   if (profileUrl === null) {
     return { ok: false, code: "INVALID_URL" };
   }
@@ -46,7 +52,10 @@ export async function lookupProfile(
   let rawProfile: unknown;
   try {
     rawProfile = await provider.lookup(profileUrl.href);
-  } catch {
+  } catch (error) {
+    if (error instanceof ProfileProviderError) {
+      return { ok: false, code: error.code };
+    }
     return { ok: false, code: "SOURCE_UNAVAILABLE" };
   }
 
@@ -61,8 +70,12 @@ export async function lookupProfile(
     return { ok: false, code: "INVALID_SOURCE_RESPONSE" };
   }
 
-  const unavailableFields = nullableFields.filter((field) => profile[field] === null);
-  const missingRequiredField = unavailableFields.some((field) => field !== "photoUrl");
+  const unavailableFields = nullableFields.filter(
+    (field) => profile[field] === null,
+  );
+  const missingRequiredField = unavailableFields.some(
+    (field) => field !== "photoUrl",
+  );
 
   return {
     ok: true,

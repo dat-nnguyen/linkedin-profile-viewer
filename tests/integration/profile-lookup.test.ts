@@ -2,6 +2,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../src/app.ts";
 import type { Profile } from "../../src/profile.schema.ts";
+import { ProfileProviderError } from "../../src/providers/profile-provider.ts";
 
 const exampleProfile = {
   profileUrl: "https://www.linkedin.com/in/example",
@@ -91,6 +92,17 @@ describe("POST /api/profiles/lookup", () => {
       .post("/api/profiles/lookup")
       .send({ url: exampleProfile.profileUrl })
       .expect(200);
+  });
+
+  it("returns 404 when the provider reports profile not found", async () => {
+    const lookup = vi
+      .fn()
+      .mockRejectedValue(new ProfileProviderError("PROFILE_NOT_FOUND"));
+
+    await request(createApp({ source, lookup }))
+      .post("/api/profiles/lookup")
+      .send({ url: exampleProfile.profileUrl })
+      .expect(404, { error: { code: "PROFILE_NOT_FOUND" } });
   });
 
   it("returns a JSON error when the provider is temporarily unavailable", async () => {
