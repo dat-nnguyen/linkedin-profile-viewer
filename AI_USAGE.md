@@ -15,3 +15,7 @@ Codex added ESLint and a GitHub Actions workflow for clean npm installs, lint, T
 The developer created the Express app and server entry point. Codex fixed the missing validator import, the `typeof input` guard, and the Express handler annotations. Codex added Supertest coverage for the lookup route and updated the test command to include it.
 
 The developer wrote and exported the Zod profile schema and inferred TypeScript type. Codex reviewed the schema, reused the LinkedIn URL validator, added HTTPS photo validation and nested schemas for experience and education, and tested them with synthetic profiles.
+
+At the developer's request, Codex added integration tests for the provider-backed lookup using synthetic profiles. The tests cover canonical URLs, response validation, mismatched profiles, provider rejections, and completeness metadata. The developer is implementing the remaining route behavior.
+
+At the developer's request, Codex separated Express setup, HTTP handling, and lookup logic into an app, controller, and service. Codex moved the identity check after successful Zod parsing, completed the response metadata, and added coverage for a missing optional photo.
