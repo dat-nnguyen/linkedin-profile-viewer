@@ -94,16 +94,22 @@ describe("POST /api/profiles/lookup", () => {
       .expect(200);
   });
 
-  it("returns 404 when the provider reports profile not found", async () => {
-    const lookup = vi
-      .fn()
-      .mockRejectedValue(new ProfileProviderError("PROFILE_NOT_FOUND"));
+  it.each([
+    { code: "PROFILE_RESTRICTED", status: 403 },
+    { code: "PROFILE_NOT_FOUND", status: 404 },
+    { code: "RATE_LIMITED", status: 429 },
+    { code: "SOURCE_TIMEOUT", status: 504 },
+  ] as const)(
+    "returns $status for a provider error with code $code",
+    async ({ code, status }) => {
+      const lookup = vi.fn().mockRejectedValue(new ProfileProviderError(code));
 
-    await request(createApp({ source, lookup }))
-      .post("/api/profiles/lookup")
-      .send({ url: exampleProfile.profileUrl })
-      .expect(404, { error: { code: "PROFILE_NOT_FOUND" } });
-  });
+      await request(createApp({ source, lookup }))
+        .post("/api/profiles/lookup")
+        .send({ url: exampleProfile.profileUrl })
+        .expect(status, { error: { code } });
+    },
+  );
 
   it("returns a JSON error when the provider is temporarily unavailable", async () => {
     const lookup = vi

@@ -35,6 +35,14 @@ const nullableFields = [
   "skills",
 ] as const;
 
+/**
+ * Looks up and validates a profile independently of HTTP. The returned identity
+ * must match the requested URL. Missing optional photos do not affect completeness.
+ *
+ * @param input - The untrusted profile URL from the caller.
+ * @param provider - The data source, if configured.
+ * @returns Validated profile data and metadata, or a classified lookup error.
+ */
 export async function lookupProfile(
   input: unknown,
   provider?: ProfileProvider,

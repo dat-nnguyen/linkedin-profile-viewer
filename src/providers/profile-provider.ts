@@ -1,12 +1,25 @@
 import type { Profile } from "../profile.schema.ts";
 
+/** A data source that supplies profiles in the app's format. */
 export interface ProfileProvider {
+  /** Source identifier included in successful lookup metadata. */
   readonly source: string;
+
+  /**
+   * @param profileUrl - The normalized LinkedIn profile URL.
+   * @returns The profile returned by the source, mapped to the app's format.
+   * @throws {ProfileProviderError} If the source failure can be classified.
+   */
   lookup(profileUrl: string): Promise<Profile>;
 }
 
-export type ProfileProviderErrorCode = "PROFILE_NOT_FOUND";
+export type ProfileProviderErrorCode =
+  | "PROFILE_RESTRICTED"
+  | "PROFILE_NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SOURCE_TIMEOUT";
 
+/** Carries a classified source failure across the provider boundary. */
 export class ProfileProviderError extends Error {
   readonly code: ProfileProviderErrorCode;
 

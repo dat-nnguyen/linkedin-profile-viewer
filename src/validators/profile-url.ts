@@ -1,5 +1,12 @@
 const LINKEDIN_HOSTS = new Set(["linkedin.com", "www.linkedin.com"]);
 
+/**
+ * Validates and normalizes a LinkedIn personal profile URL. Checks the decoded
+ * path to reject extra segments hidden by percent-encoded separators.
+ *
+ * @param input - The raw profile URL string.
+ * @returns The normalized URL without tracking or fragment, or null if invalid.
+ */
 export function normalizeProfileUrl(input: string): URL | null {
   const url = URL.parse(input.trim());
   if (
