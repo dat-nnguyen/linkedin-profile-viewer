@@ -17,6 +17,7 @@ const responseSchema = z.object({
       .object({
         experiences: z.unknown().optional(),
         educations: z.unknown().optional(),
+        skills: z.unknown().optional(),
       })
       .nullish(),
   }),
@@ -41,8 +42,11 @@ const educationListSchema = z.array(
 const headlineSchema = z.string().trim().min(1);
 const photoUrlSchema = z.url({ protocol: /^https$/ });
 
+/** Provisional skill item shape to verify against a saved source response. */
+const skillsListSchema = z.array(z.string().trim().min(1));
+
 /**
- * Maps identity, headline, photo, experience, and education. Preserves the
+ * Maps identity, headline, photo, experience, education, and skills. Preserves the
  * source URL for the service's identity check and the distinction between
  * missing and empty lists.
  *
@@ -56,11 +60,11 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
     return null;
   }
 
-  const author = response.data.data.author;
+  const { author, background } = response.data.data;
   const headline = headlineSchema.safeParse(author.headline);
   const photo = photoUrlSchema.safeParse(author.photo_url);
   const experienceResult = experienceListSchema.safeParse(
-    response.data.data.background?.experiences,
+    background?.experiences,
   );
   const experience = experienceResult.success
     ? experienceResult.data.map((item) => ({
@@ -69,7 +73,7 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
       }))
     : null;
   const educationResult = educationListSchema.safeParse(
-    response.data.data.background?.educations,
+    background?.educations,
   );
   const education = educationResult.success
     ? educationResult.data.map((item) => ({
@@ -77,6 +81,7 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
         degree: item.degree ?? null,
       }))
     : null;
+  const skills = skillsListSchema.safeParse(background?.skills);
 
   const candidate = {
     profileUrl: author.url,
@@ -85,7 +90,7 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
     photoUrl: photo.success ? photo.data : null,
     experience,
     education,
-    skills: null,
+    skills: skills.success ? skills.data : null,
   };
 
   const profile = ProfileSchema.safeParse(candidate);

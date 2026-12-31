@@ -114,6 +114,36 @@ describe("mapInsightSocialProfile", () => {
   });
 
   it.each([
+    {
+      label: "maps and trims skill names",
+      background: { skills: ["  TypeScript  ", "React"] },
+      expected: ["TypeScript", "React"],
+    },
+    {
+      label: "preserves a confirmed empty skills list",
+      background: { skills: [] },
+      expected: [],
+    },
+    {
+      label: "marks a missing skills list as unavailable",
+      background: {},
+      expected: null,
+    },
+    {
+      label: "marks a skills list with invalid source types as unavailable",
+      background: { skills: [42] },
+      expected: null,
+    },
+  ])("$label", ({ background, expected }) => {
+    const input = { ...payload, data: { author, background } };
+
+    expect(mapInsightSocialProfile(input)).toMatchObject({
+      profileUrl: author.url,
+      skills: expected,
+    });
+  });
+
+  it.each([
     { label: "a null payload", input: null },
     { label: "an unsuccessful response", input: { ...payload, success: false } },
     { label: "a missing author", input: { ...payload, data: {} } },

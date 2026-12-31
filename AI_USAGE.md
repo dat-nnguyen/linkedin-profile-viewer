@@ -33,3 +33,5 @@ The developer added the schemas for headline and photo. Codex added tests that e
 The developer wrote experience mapping. Codex fixed the field and method spellings, restored the existing headline and photo mapping, and tested experience items, empty lists, missing lists, and invalid source field types with synthetic data.
 
 The developer implemented education mapping. Codex reviewed the input schema and mapper, updated the JSDoc, and added synthetic unit tests for partial education items, empty or missing lists, and invalid source field types.
+
+The developer added the skills field to the source schema. Codex completed the mapping for the provisional string-list shape, updated JSDoc, and added synthetic tests for valid, empty, missing, and malformed lists.
