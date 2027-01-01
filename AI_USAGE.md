@@ -43,3 +43,7 @@ Codex added a Supertest case that exercises Express, the profile service, the In
 The developer began wiring InsightSocial into the server entry point. Codex corrected the import and environment access, passed the optional provider to the Express app, and kept the environment example credential-free.
 
 Codex inspected field names and types in a locally saved InsightSocial profile response, corrected the mapper paths for headline, avatar, company name, and skill name, and updated synthetic fixtures to match the observed structure.
+
+Codex built the React lookup form and profile view, wired them to the shared Express contract, and added Vite development proxy and Tailwind workspace configuration.
+
+Codex checked the saved InsightSocial response and extended the mapper and profile view to show available dates, employment type, and role descriptions, with tests based on synthetic values.

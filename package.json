@@ -5,10 +5,14 @@
   "engines": {
     "node": ">=24"
   },
+  "workspaces": ["client"],
   "scripts": {
+    "dev:server": "node --env-file-if-exists=.env --watch src/server.ts",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace client",
     "test": "vitest run tests",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests"
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace client",
+    "lint": "eslint src tests client/src client/vite.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -12,7 +12,7 @@ export type ProfileLookupError =
   | "SOURCE_UNAVAILABLE"
   | ProfileProviderErrorCode;
 
-interface ProfileResponse {
+export interface ProfileResponse {
   data: Profile;
   metadata: {
     source: string;

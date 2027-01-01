@@ -1,5 +1,21 @@
 # LinkedIn Profile Viewer
 
+## Run locally
+
+Use Node.js 24 and install from the repository root with `npm ci`. Set `INSIGHTSOCIAL_API_KEY` in a local `.env` for lookups through the configured provider.
+
+```sh
+npm run dev:server
+```
+
+In a second terminal, start the React client:
+
+```sh
+npm run dev:client
+```
+
+Open the Vite URL printed in the terminal. In development, Vite proxies `/api` to Express on port 3000. `npm run build` writes the client build to `client/dist`.
+
 ## Data source investigation
 
 The initial PoC used Node.js Fetch and Cheerio to see whether a direct request could retrieve usable profile HTML. Redirects were handled manually. The live check on December 28, 2026 used one profile URL, identified here as Sample A.

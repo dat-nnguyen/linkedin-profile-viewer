@@ -23,10 +23,21 @@ const responseSchema = z.object({
   }),
 });
 
+/** Optional source details are omitted when unavailable or malformed. */
+const optionalDetail = z.string().trim().min(1).optional().catch(undefined);
+const optionalDateRange = z
+  .object({ start: optionalDetail, end: optionalDetail })
+  .refine(({ start, end }) => start !== undefined || end !== undefined)
+  .optional()
+  .catch(undefined);
+
 const experienceListSchema = z.array(
   z.object({
     title: z.string().nullish(),
     company: z.object({ name: z.string().nullish() }).nullish(),
+    date: optionalDateRange,
+    employment_type: optionalDetail,
+    description: optionalDetail,
   }),
 );
 
@@ -34,6 +45,7 @@ const educationListSchema = z.array(
   z.object({
     school: z.string().nullish(),
     degree: z.string().nullish(),
+    date: optionalDateRange,
   }),
 );
 
@@ -67,6 +79,9 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
     ? experienceResult.data.map((item) => ({
         title: item.title ?? null,
         company: item.company?.name ?? null,
+        dateRange: item.date,
+        employmentType: item.employment_type,
+        description: item.description,
       }))
     : null;
   const educationResult = educationListSchema.safeParse(background?.educations);
@@ -74,6 +89,7 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
     ? educationResult.data.map((item) => ({
         school: item.school ?? null,
         degree: item.degree ?? null,
+        dateRange: item.date,
       }))
     : null;
   const skills = skillsListSchema.safeParse(background?.skills);

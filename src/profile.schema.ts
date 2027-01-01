@@ -2,10 +2,19 @@ import * as z from "zod";
 import { normalizeProfileUrl } from "./validators/profile-url.ts";
 
 const nonEmptyText = z.string().trim().min(1);
+const dateRangeSchema = z.object({
+  start: nonEmptyText.optional(),
+  end: nonEmptyText.optional(),
+});
+
+export type DateRange = z.infer<typeof dateRangeSchema>;
 
 const experienceSchema = z.object({
   title: nonEmptyText.nullable(),
   company: nonEmptyText.nullable(),
+  dateRange: dateRangeSchema.optional(),
+  employmentType: nonEmptyText.optional(),
+  description: nonEmptyText.optional(),
 }).refine(({ title, company }) => title !== null || company !== null, {
   message: "Experience must include a title or company",
 });
@@ -13,6 +22,7 @@ const experienceSchema = z.object({
 const educationSchema = z.object({
   school: nonEmptyText.nullable(),
   degree: nonEmptyText.nullable(),
+  dateRange: dateRangeSchema.optional(),
 }).refine(({ school, degree }) => school !== null || degree !== null, {
   message: "Education must include a school or degree",
 });

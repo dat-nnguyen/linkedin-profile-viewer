@@ -83,6 +83,32 @@ describe("mapInsightSocialProfile", () => {
     });
   });
 
+  it("keeps an experience entry when optional source details are malformed", () => {
+    const input = {
+      ...payload,
+      data: {
+        author,
+        background: {
+          experiences: [{
+            title: "Engineer",
+            date: { start: 42, end: "  Present  " },
+            employment_type: [],
+            description: "   ",
+          }],
+        },
+      },
+    };
+
+    const experience = mapInsightSocialProfile(input)?.experience;
+    expect(experience).toEqual([{
+      title: "Engineer",
+      company: null,
+      dateRange: { end: "Present" },
+    }]);
+    expect(experience?.[0]?.description).toBeUndefined();
+    expect(experience?.[0]?.employmentType).toBeUndefined();
+  });
+
   it.each([
     {
       label: "maps education entries with missing fields",

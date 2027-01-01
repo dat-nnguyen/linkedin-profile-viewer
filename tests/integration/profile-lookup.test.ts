@@ -71,8 +71,17 @@ describe("POST /api/profiles/lookup", () => {
           },
           headline: "  Engineer  ",
           background: {
-            experiences: [{ title: "Engineer", company: { name: "Example Corp" } }],
-            educations: [{ school: "Example University" }],
+            experiences: [{
+              title: "Engineer",
+              company: { name: "Example Corp" },
+              date: { start: "Jan 2022", end: "Present" },
+              employment_type: "Full-time",
+              description: "Built an internal scheduling tool.",
+            }],
+            educations: [{
+              school: "Example University",
+              date: { start: "Sep 2018", end: "Jun 2022" },
+            }],
             skills: [{ skill: "  TypeScript  " }, { skill: "React" }],
           },
         },
@@ -93,8 +102,18 @@ describe("POST /api/profiles/lookup", () => {
       fullName: "Example Person",
       headline: "Engineer",
       photoUrl: "https://example.test/profile.jpg",
-      experience: [{ title: "Engineer", company: "Example Corp" }],
-      education: [{ school: "Example University", degree: null }],
+      experience: [{
+        title: "Engineer",
+        company: "Example Corp",
+        dateRange: { start: "Jan 2022", end: "Present" },
+        employmentType: "Full-time",
+        description: "Built an internal scheduling tool.",
+      }],
+      education: [{
+        school: "Example University",
+        degree: null,
+        dateRange: { start: "Sep 2018", end: "Jun 2022" },
+      }],
       skills: ["TypeScript", "React"],
     });
     expect(response.body.metadata).toMatchObject({
