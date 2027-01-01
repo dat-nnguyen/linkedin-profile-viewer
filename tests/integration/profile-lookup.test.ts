@@ -2,6 +2,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../../src/app.ts";
 import type { Profile } from "../../src/profile.schema.ts";
+import { createInsightSocialProvider } from "../../src/providers/insightsocial-provider.ts";
 import { ProfileProviderError } from "../../src/providers/profile-provider.ts";
 
 const exampleProfile = {
@@ -56,6 +57,52 @@ describe("POST /api/profiles/lookup", () => {
       fullName: "Example Person",
     });
     expect(response.body.metadata.source).toBe(source);
+  });
+
+  it("returns an InsightSocial profile through the complete lookup route", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        success: true,
+        data: {
+          author: {
+            url: exampleProfile.profileUrl,
+            display_name: "  Example Person  ",
+            headline: "  Engineer  ",
+            photo_url: "https://example.test/profile.jpg",
+          },
+          background: {
+            experiences: [{ title: "Engineer", company: "Example Corp" }],
+            educations: [{ school: "Example University" }],
+            skills: ["  TypeScript  ", "React"],
+          },
+        },
+      }),
+    );
+    const provider = createInsightSocialProvider("test-api-key", fetchImpl);
+
+    const response = await request(createApp(provider))
+      .post("/api/profiles/lookup")
+      .send({ url: "https://linkedin.com/in/example/?trk=demo#about" })
+      .expect(200);
+
+    const expectedUrl = new URL("https://api.insightsocial.app/v1/linkedin/profile/all");
+    expectedUrl.searchParams.set("url", exampleProfile.profileUrl);
+    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(expectedUrl, expect.anything());
+    expect(response.body.data).toEqual({
+      profileUrl: exampleProfile.profileUrl,
+      fullName: "Example Person",
+      headline: "Engineer",
+      photoUrl: "https://example.test/profile.jpg",
+      experience: [{ title: "Engineer", company: "Example Corp" }],
+      education: [{ school: "Example University", degree: null }],
+      skills: ["TypeScript", "React"],
+    });
+    expect(response.body.metadata).toMatchObject({
+      source: "insightsocial",
+      cached: false,
+      completeness: "complete",
+      unavailableFields: [],
+    });
   });
 
   it("rejects provider data that fails the profile schema", async () => {

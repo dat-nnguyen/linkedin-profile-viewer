@@ -72,9 +72,7 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
         company: item.company ?? null,
       }))
     : null;
-  const educationResult = educationListSchema.safeParse(
-    background?.educations,
-  );
+  const educationResult = educationListSchema.safeParse(background?.educations);
   const education = educationResult.success
     ? educationResult.data.map((item) => ({
         school: item.school ?? null,

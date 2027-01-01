@@ -17,6 +17,7 @@ export type ProfileProviderErrorCode =
   | "PROFILE_RESTRICTED"
   | "PROFILE_NOT_FOUND"
   | "RATE_LIMITED"
+  | "INVALID_SOURCE_RESPONSE"
   | "SOURCE_TIMEOUT";
 
 /** Carries a classified source failure across the provider boundary. */

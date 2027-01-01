@@ -35,3 +35,7 @@ The developer wrote experience mapping. Codex fixed the field and method spellin
 The developer implemented education mapping. Codex reviewed the input schema and mapper, updated the JSDoc, and added synthetic unit tests for partial education items, empty or missing lists, and invalid source field types.
 
 The developer added the skills field to the source schema. Codex completed the mapping for the provisional string-list shape, updated JSDoc, and added synthetic tests for valid, empty, missing, and malformed lists.
+
+The developer scaffolded the InsightSocial HTTP provider. Codex completed JSON parsing, error classification, and profile mapping, documented the provider with JSDoc, and tested it with injected Fetch responses.
+
+Codex added a Supertest case that exercises Express, the profile service, the InsightSocial provider, and the mapper together with a synthetic upstream Fetch response.
