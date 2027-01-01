@@ -16,6 +16,19 @@ npm run dev:client
 
 Open the Vite URL printed in the terminal. In development, Vite proxies `/api` to Express on port 3000. `npm run build` writes the client build to `client/dist`.
 
+### Production build
+
+Build the client and run Express from the repository root:
+
+```sh
+npm run build
+npm start
+```
+
+Open `http://localhost:3000`, or the port set by `PORT`. Express serves the React build at `/` and the lookup API at `/api/profiles/lookup`. The liveness route at `/api/health` reports whether Express can serve requests.
+
+For a Render Web Service, build from the repository root with `npm ci --include=dev && npm run build`, start with `npm start`, and set the health check path to `/api/health`. Use Node.js 24 and set `INSIGHTSOCIAL_API_KEY` through the service environment when public data display is approved and the demo has sufficient quota. The service uses the port provided by the host.
+
 ## Data source investigation
 
 The initial PoC used Node.js Fetch and Cheerio to see whether a direct request could retrieve usable profile HTML. Redirects were handled manually. The live check on December 28, 2026 used one profile URL, identified here as Sample A.

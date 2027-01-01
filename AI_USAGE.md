@@ -47,3 +47,5 @@ Codex inspected field names and types in a locally saved InsightSocial profile r
 Codex built the React lookup form and profile view, wired them to the shared Express contract, and added Vite development proxy and Tailwind workspace configuration.
 
 Codex checked the saved InsightSocial response and extended the mapper and profile view to show available dates, employment type, and role descriptions, with tests based on synthetic values.
+
+Codex configured Express to serve the React build alongside the lookup API, added a liveness endpoint and integration test, and documented the common startup command for local and hosted use.

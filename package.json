@@ -10,6 +10,7 @@
     "dev:server": "node --env-file-if-exists=.env --watch src/server.ts",
     "dev:client": "npm run dev --workspace client",
     "build": "npm run build --workspace client",
+    "start": "node --env-file-if-exists=.env src/server.ts",
     "test": "vitest run tests",
     "typecheck": "tsc --noEmit && npm run typecheck --workspace client",
     "lint": "eslint src tests client/src client/vite.config.ts"
