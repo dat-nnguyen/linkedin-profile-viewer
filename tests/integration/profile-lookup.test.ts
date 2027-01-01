@@ -67,13 +67,13 @@ describe("POST /api/profiles/lookup", () => {
           author: {
             url: exampleProfile.profileUrl,
             display_name: "  Example Person  ",
-            headline: "  Engineer  ",
-            photo_url: "https://example.test/profile.jpg",
+            avatar_url: "https://example.test/profile.jpg",
           },
+          headline: "  Engineer  ",
           background: {
-            experiences: [{ title: "Engineer", company: "Example Corp" }],
+            experiences: [{ title: "Engineer", company: { name: "Example Corp" } }],
             educations: [{ school: "Example University" }],
-            skills: ["  TypeScript  ", "React"],
+            skills: [{ skill: "  TypeScript  " }, { skill: "React" }],
           },
         },
       }),

@@ -93,6 +93,8 @@ Two approved Fetch requests to `/v1/linkedin/profile/all` for Sample A returned 
 
 On December 29, 2026, a lookup for a different approved profile, Sample B, also returned a matching URL and handle, a name, headline, photo URL, 4 experience entries, 1 education entry, and 27 skills. The MCP call took 10.7 seconds end to end, including connector overhead, and cost 50 credits (`cached: false`). The photo URL was present, and image retrieval was not measured in this run. Two distinct profiles have now returned all requested field groups.
 
+An offline replay of the saved Sample B response verified that the mapper preserves the requested identity and returns the name, headline, HTTPS photo URL, 4 experience entries, 1 education entry, and 27 skills. Repository test fixtures use synthetic values and follow the field names and types observed in that response.
+
 The Free balance is 350 out of 500 credits after Sample B, with the next reset on January 1, 2027. At the observed price, the allowance supports up to 10 uncached lookups per month if no other feature uses it.
 
 [InsightSocial's terms](https://www.insightsocial.app/terms) allow API output in a customer's own products subject to third-party rights, source terms, and applicable law. Public display of the selected fields for the demo still needs verification. If the source is approved and the shared quota is enough, the first backend slice will validate the URL, map only the required professional fields to the shared schema, and cover the lookup route with a stub provider. The live key belongs in the server environment.

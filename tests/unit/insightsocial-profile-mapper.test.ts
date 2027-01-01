@@ -23,21 +23,24 @@ describe("mapInsightSocialProfile", () => {
   it.each([
     {
       label: "trims the headline and preserves an HTTPS photo",
-      fields: { headline: "  Software Engineer  ", photo_url: "https://example.test/profile.jpg" },
+      headline: "  Software Engineer  ",
+      avatarUrl: "https://example.test/profile.jpg",
       expected: { headline: "Software Engineer", photoUrl: "https://example.test/profile.jpg" },
     },
     {
       label: "preserves a valid headline when the photo uses HTTP",
-      fields: { headline: "Software Engineer", photo_url: "http://example.test/profile.jpg" },
+      headline: "Software Engineer",
+      avatarUrl: "http://example.test/profile.jpg",
       expected: { headline: "Software Engineer", photoUrl: null },
     },
     {
       label: "preserves a valid photo when the headline is blank",
-      fields: { headline: "   ", photo_url: "https://example.test/profile.jpg" },
+      headline: "   ",
+      avatarUrl: "https://example.test/profile.jpg",
       expected: { headline: null, photoUrl: "https://example.test/profile.jpg" },
     },
-  ])("$label", ({ fields, expected }) => {
-    const input = { ...payload, data: { author: { ...author, ...fields } } };
+  ])("$label", ({ headline, avatarUrl, expected }) => {
+    const input = { ...payload, data: { headline, author: { ...author, avatar_url: avatarUrl } } };
 
     expect(mapInsightSocialProfile(input)).toMatchObject({
       profileUrl: author.url,
@@ -48,7 +51,9 @@ describe("mapInsightSocialProfile", () => {
   it.each([
     {
       label: "maps experience entries with missing fields",
-      background: { experiences: [{ title: "  Engineer  " }, { company: "Example Corp" }] },
+      background: {
+        experiences: [{ title: "  Engineer  " }, { company: { name: "Example Corp" } }],
+      },
       expected: [
         { title: "Engineer", company: null },
         { title: null, company: "Example Corp" },
@@ -116,7 +121,7 @@ describe("mapInsightSocialProfile", () => {
   it.each([
     {
       label: "maps and trims skill names",
-      background: { skills: ["  TypeScript  ", "React"] },
+      background: { skills: [{ skill: "  TypeScript  " }, { skill: "React" }] },
       expected: ["TypeScript", "React"],
     },
     {

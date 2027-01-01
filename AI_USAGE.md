@@ -39,3 +39,7 @@ The developer added the skills field to the source schema. Codex completed the m
 The developer scaffolded the InsightSocial HTTP provider. Codex completed JSON parsing, error classification, and profile mapping, documented the provider with JSDoc, and tested it with injected Fetch responses.
 
 Codex added a Supertest case that exercises Express, the profile service, the InsightSocial provider, and the mapper together with a synthetic upstream Fetch response.
+
+The developer began wiring InsightSocial into the server entry point. Codex corrected the import and environment access, passed the optional provider to the Express app, and kept the environment example credential-free.
+
+Codex inspected field names and types in a locally saved InsightSocial profile response, corrected the mapper paths for headline, avatar, company name, and skill name, and updated synthetic fixtures to match the observed structure.

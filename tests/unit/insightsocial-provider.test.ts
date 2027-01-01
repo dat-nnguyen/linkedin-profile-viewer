@@ -11,7 +11,7 @@ describe("createInsightSocialProvider", () => {
         success: true,
         data: {
           author: { url: profileUrl, display_name: "  Example Person  " },
-          background: { skills: ["TypeScript"] },
+          background: { skills: [{ skill: "TypeScript" }] },
         },
       }),
     );

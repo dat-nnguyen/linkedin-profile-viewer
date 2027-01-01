@@ -1,18 +1,18 @@
 import * as z from "zod";
 import { ProfileSchema, type Profile } from "../profile.schema.ts";
 
-/** Provisional author fields. Verify these keys against a saved single-profile response before live use. */
+/** Identity and avatar fields from the single-profile response. */
 const authorSchema = z.object({
   url: z.string(),
   display_name: z.string(),
-  headline: z.unknown().optional(),
-  photo_url: z.unknown().optional(),
+  avatar_url: z.unknown().optional(),
 });
 
 const responseSchema = z.object({
   success: z.literal(true),
   data: z.object({
     author: authorSchema,
+    headline: z.unknown().optional(),
     background: z
       .object({
         experiences: z.unknown().optional(),
@@ -23,15 +23,13 @@ const responseSchema = z.object({
   }),
 });
 
-/** Provisional experience item fields to verify against a saved source response. */
 const experienceListSchema = z.array(
   z.object({
     title: z.string().nullish(),
-    company: z.string().nullish(),
+    company: z.object({ name: z.string().nullish() }).nullish(),
   }),
 );
 
-/** Provisional education item fields to verify against a saved source response. */
 const educationListSchema = z.array(
   z.object({
     school: z.string().nullish(),
@@ -42,8 +40,7 @@ const educationListSchema = z.array(
 const headlineSchema = z.string().trim().min(1);
 const photoUrlSchema = z.url({ protocol: /^https$/ });
 
-/** Provisional skill item shape to verify against a saved source response. */
-const skillsListSchema = z.array(z.string().trim().min(1));
+const skillsListSchema = z.array(z.object({ skill: z.string().trim().min(1) }));
 
 /**
  * Maps identity, headline, photo, experience, education, and skills. Preserves the
@@ -60,16 +57,16 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
     return null;
   }
 
-  const { author, background } = response.data.data;
-  const headline = headlineSchema.safeParse(author.headline);
-  const photo = photoUrlSchema.safeParse(author.photo_url);
+  const { author, background, headline: sourceHeadline } = response.data.data;
+  const headline = headlineSchema.safeParse(sourceHeadline);
+  const photo = photoUrlSchema.safeParse(author.avatar_url);
   const experienceResult = experienceListSchema.safeParse(
     background?.experiences,
   );
   const experience = experienceResult.success
     ? experienceResult.data.map((item) => ({
         title: item.title ?? null,
-        company: item.company ?? null,
+        company: item.company?.name ?? null,
       }))
     : null;
   const educationResult = educationListSchema.safeParse(background?.educations);
@@ -88,7 +85,7 @@ export function mapInsightSocialProfile(payload: unknown): Profile | null {
     photoUrl: photo.success ? photo.data : null,
     experience,
     education,
-    skills: skills.success ? skills.data : null,
+    skills: skills.success ? skills.data.map((entry) => entry.skill) : null,
   };
 
   const profile = ProfileSchema.safeParse(candidate);
