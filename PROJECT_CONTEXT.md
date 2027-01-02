@@ -2,7 +2,7 @@
 
 **Purpose:** take-home interview project.  
 **Deadline:** three days (relative Day 1–3; approximately 9 focused hours/day).  
-**Status:** planning only. No live data source, complete scraper, tests, CI/CD or deployment has been verified. `roadmap.html` is the human-facing checklist. This document records agreed decisions from the planning conversation, not implementation results.
+**Status:** original planning record. The [README](README.md) records the selected live provider, investigation results, implemented architecture, and deployment status.
 
 ## 1. Interview brief and success criteria
 

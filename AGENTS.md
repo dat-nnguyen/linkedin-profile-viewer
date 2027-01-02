@@ -3,15 +3,15 @@
 ## Mission and context
 
 - This is a take-home interview project: LinkedIn Profile Viewer. The developer must understand every submitted line and be ready to explain it and make a live change.
-- Read `PROJECT_CONTEXT.md` for the interview brief, agreed scope, data-acquisition decision and unresolved PoC gate, architecture, acceptance criteria, and roadmap. Consult `roadmap.html` for the human-facing checklist if needed.
+- Read `PROJECT_CONTEXT.md` for the interview brief, scope, acceptance criteria, and original plan. Consult `README.md` for the implemented architecture, data-source evidence, setup, and limitations.
 - Prioritize working must-haves and interview understanding over stretch goals or architecture complexity. Implement one approved phase at a time; do not start the next phase automatically.
 
 ## Agreed technology and boundaries
 
-- TypeScript throughout; React + Vite + Tailwind CSS frontend; Express backend; native Fetch, Cheerio (HTML extraction), Zod (runtime schema validation), npm workspaces.
+- TypeScript throughout; React + Vite + Tailwind CSS frontend; Express backend; native Fetch, Zod (runtime schema validation), npm workspaces. Fetch + Cheerio was investigated as an HTML extraction option.
 - Memcached + `memjs` is the chosen optional caching strategy; Docker is for the proposed Memcached deployment. Use Vitest, Supertest, Playwright (browser E2E is a bonus), ESLint, Prettier, GitHub Actions, and Render free tier.
 - No database, ORM, app authentication, Redis, Node-cache, dedicated logger, Cypress, or microservices. Do not introduce new major technologies or dependencies without explaining the need and asking for approval.
-- **Data acquisition is a go/no-go dependency.** No live source or permission has been verified yet. Use HTTP + Cheerio only for HTML a source allows us to retrieve and process. Do not bypass login walls, access controls, rate limits, or privacy settings; do not use unauthorized credentials or sessions. Browser rendering is conditional, not the default production strategy.
+- **Data acquisition is a go/no-go dependency.** The implemented provider is InsightSocial. Verify display and temporary retention rights for the deployment scope. Use HTTP + Cheerio only for HTML a source allows us to retrieve and process. Do not bypass login walls, access controls, rate limits, or privacy settings; do not use unauthorized credentials or sessions. Browser rendering is conditional, not the default production strategy.
 - Never present fixture/mock data as real results. If required real data is unavailable, report the blocker and discuss a permissible alternative; mark missing data honestly, never invent details. Protect personal data and secrets; no real personal data in test fixtures or logs.
 
 ## Implementation and review
