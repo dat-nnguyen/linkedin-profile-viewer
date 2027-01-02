@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { ProfileResponse } from "../../src/services/profile-service.ts";
 import { lookupProfile } from "./profile-api.ts";
 import { ProfileView } from "./profile-view.tsx";
+import { rememberRecentProfile, restoreRecentProfile } from "./recent-profile.ts";
 
 type LookupState =
   | { status: "idle" | "loading" }
@@ -9,8 +10,11 @@ type LookupState =
   | { status: "error"; message: string; invalidUrl: boolean };
 
 export function App() {
-  const [url, setUrl] = useState("");
-  const [state, setState] = useState<LookupState>({ status: "idle" });
+  const [state, setState] = useState<LookupState>(() => {
+    const response = restoreRecentProfile();
+    return response ? { status: "success", response } : { status: "idle" };
+  });
+  const [url, setUrl] = useState(state.status === "success" ? state.response.data.profileUrl : "");
   const loading = state.status === "loading";
   const invalidUrl = state.status === "error" && state.invalidUrl;
 
@@ -27,6 +31,7 @@ export function App() {
     setState({ status: "loading" });
     try {
       const result = await lookupProfile(trimmedUrl);
+      if (result.ok) rememberRecentProfile(result.response);
       setState(result.ok
         ? { status: "success", response: result.response }
         : { status: "error", message: result.message, invalidUrl: result.invalidUrl });

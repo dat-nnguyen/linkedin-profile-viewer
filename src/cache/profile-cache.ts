@@ -1,4 +1,6 @@
-import type { ProfileResponse } from "../services/profile-service.ts";
+import type { ProfileResponse } from "../profile.schema.ts";
+
+export const profileCacheTtlSeconds = 3_600;
 
 export interface ProfileCache {
   /** Reads an untrusted stored value, with null representing a cache miss. */

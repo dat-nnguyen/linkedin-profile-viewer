@@ -19,9 +19,24 @@ describe("Profile cache reuse", () => {
     const second = await postLookup(app).expect(200);
 
     expect(first.body.metadata.cached).toBe(false);
+    expect(first.body.metadata.cacheExpiresAt).toBeUndefined();
     expect(second.body.metadata.cached).toBe(true);
     expect(second.body.metadata.fetchedAt).toBe(first.body.metadata.fetchedAt);
     expect(second.body.data).toEqual(first.body.data);
+    expect(provider.lookup).toHaveBeenCalledExactlyOnceWith(profileUrl);
+  });
+
+  it("lets the tab restore a cached profile only until the original expiry", async () => {
+    const provider = createProvider();
+    const app = createApp(provider, createMemoryCache(), true);
+
+    const first = await postLookup(app).expect(200).expect("Cache-Control", "no-store");
+    const second = await postLookup(app).expect(200);
+
+    expect(second.body.metadata.cached).toBe(true);
+    expect(second.body.metadata.cacheExpiresAt).toBe(first.body.metadata.cacheExpiresAt);
+    expect(Date.parse(first.body.metadata.cacheExpiresAt) - Date.parse(first.body.metadata.fetchedAt))
+      .toBe(3_600_000);
     expect(provider.lookup).toHaveBeenCalledExactlyOnceWith(profileUrl);
   });
 

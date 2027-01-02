@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
-import * as z from "zod";
-import { tryCacheOperation, type ProfileCache } from "../cache/profile-cache.ts";
-import { ProfileSchema, type Profile } from "../profile.schema.ts";
+import { profileCacheTtlSeconds, tryCacheOperation, type ProfileCache } from "../cache/profile-cache.ts";
+import { ProfileResponseSchema, ProfileSchema, type Profile, type ProfileResponse } from "../profile.schema.ts";
 import {
   ProfileProviderError,
   type ProfileProvider,
@@ -15,18 +14,7 @@ export type ProfileLookupError =
   | "SOURCE_UNAVAILABLE"
   | ProfileProviderErrorCode;
 
-const profileResponseSchema = z.object({
-  data: ProfileSchema,
-  metadata: z.object({
-    source: z.string(),
-    fetchedAt: z.iso.datetime(),
-    cached: z.boolean(),
-    completeness: z.enum(["complete", "partial"]),
-    unavailableFields: z.array(z.string()),
-  }),
-});
-
-export type ProfileResponse = z.infer<typeof profileResponseSchema>;
+export type { ProfileResponse } from "../profile.schema.ts";
 
 type ProfileLookupResult =
   | { ok: true; response: ProfileResponse }
@@ -39,8 +27,6 @@ const nullableFields = [
   "education",
   "skills",
 ] as const;
-
-const cacheTtlSeconds = 3_600;
 
 /**
  * Creates a lookup service with one set of in-flight requests per app instance.
@@ -85,7 +71,7 @@ async function lookupWithCache(
   cache: ProfileCache,
 ): Promise<ProfileLookupResult> {
   const stored = await tryCacheOperation(() => cache.get(key));
-  const cached = profileResponseSchema.safeParse(stored);
+  const cached = ProfileResponseSchema.safeParse(stored);
   if (
     cached.success &&
     cached.data.metadata.source === provider.source &&
@@ -102,7 +88,7 @@ async function lookupWithCache(
 
   const result = await fetchProfile(profileUrl, provider);
   if (result.ok) {
-    await tryCacheOperation(() => cache.set(key, result.response, cacheTtlSeconds));
+    await tryCacheOperation(() => cache.set(key, result.response, profileCacheTtlSeconds));
   }
   return result;
 }

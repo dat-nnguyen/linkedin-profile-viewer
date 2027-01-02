@@ -29,6 +29,20 @@ Open `http://localhost:3000`, or the port set by `PORT`. Express serves the Reac
 
 For a Render Web Service, build from the repository root with `npm ci --include=dev && npm run build`, start with `npm start`, and set the health check path to `/api/health`. Use Node.js 24 and set `INSIGHTSOCIAL_API_KEY` through the service environment when public data display is approved and the demo has sufficient quota. The service uses the port provided by the host.
 
+### Optional profile caching
+
+Once the source permits temporary retention, set `PROFILE_CACHE_ENABLED=true`. The browser can then restore the latest successful lookup after a reload in the same tab, up to one hour from the original lookup. It reuses the saved response locally.
+
+To reuse server-side lookups across requests, also set `MEMCACHED_SERVER` to a private Memcached address. For local development with Docker, use `MEMCACHED_SERVER=127.0.0.1:11211` after starting:
+
+```sh
+docker run --rm -p 127.0.0.1:11211:11211 memcached:1.6
+```
+
+On Render, set `MEMCACHED_SERVER` only when the service can reach a private Memcached instance. The Node web service setup above does not provision one. Leaving `MEMCACHED_SERVER` unset enables tab restoration independently when `PROFILE_CACHE_ENABLED=true`.
+
+To run both layers in one Render Web Service, select the Docker runtime and the root `Dockerfile`, keep `/api/health` as the health check path, and set `PROFILE_CACHE_ENABLED=true` after confirming retention permission. The image starts Memcached with a 32 MB limit on `127.0.0.1:11211`; Express serves the public port. The API key is provided through Render's service environment.
+
 ## Data source investigation
 
 The initial PoC used Node.js Fetch and Cheerio to see whether a direct request could retrieve usable profile HTML. Redirects were handled manually. The live check on December 28, 2026 used one profile URL, identified here as Sample A.

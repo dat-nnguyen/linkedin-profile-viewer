@@ -53,3 +53,7 @@ Codex configured Express to serve the React build alongside the lookup API, adde
 At the developer's request, Codex wrote backend cache integration tests before the implementation. Codex verified the six expected failures in a normal test run, then marked those cases with `it.fails` for CI. The fixtures use an injected cache double, synthetic profiles, and a controllable clock for expiration.
 
 Codex implemented cache-aside through the injected profile cache, added a bounded fallback for cache errors, and combined concurrent lookups for the same key within an app instance. The existing cache contract tests now run as regular tests.
+
+Codex wired the MemJS cache adapter and added opt-in browser session restoration for the latest successful lookup. Both use the original one-hour retention window. Tests use synthetic profiles.
+
+Codex added a Docker build for Express and loopback-only Memcached, with a memory cap for the cache and a credential-free build context.

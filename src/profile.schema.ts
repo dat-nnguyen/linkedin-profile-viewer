@@ -41,3 +41,18 @@ export const ProfileSchema = z.object({
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;
+
+/** Shared response schema for cache entries and the recently viewed profile. */
+export const ProfileResponseSchema = z.object({
+  data: ProfileSchema,
+  metadata: z.object({
+    source: z.string(),
+    fetchedAt: z.iso.datetime(),
+    cached: z.boolean(),
+    completeness: z.enum(["complete", "partial"]),
+    unavailableFields: z.array(z.string()),
+    cacheExpiresAt: z.iso.datetime().optional(),
+  }),
+});
+
+export type ProfileResponse = z.infer<typeof ProfileResponseSchema>;

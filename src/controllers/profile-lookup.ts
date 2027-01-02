@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import type { ProfileCache } from "../cache/profile-cache.ts";
+import { profileCacheTtlSeconds, type ProfileCache } from "../cache/profile-cache.ts";
 import type { ProfileProvider } from "../providers/profile-provider.ts";
 import {
   createProfileLookup,
@@ -22,20 +22,32 @@ const errorStatus: Record<ProfileLookupError, number> = {
  *
  * @param provider - The source to pass to the service, if configured.
  * @param cache - The optional profile cache to pass to the service.
+ * @param allowSessionRestore - Whether the browser may remember a successful lookup.
  * @returns A handler that reads the request URL and sends the JSON response.
  */
 export function createProfileLookupHandler(
   provider?: ProfileProvider,
   cache?: ProfileCache,
+  allowSessionRestore = false,
 ): RequestHandler {
   const lookupProfile = createProfileLookup(provider, cache);
   return async (req, res) => {
+    res.set("Cache-Control", "no-store");
     const result = await lookupProfile(req.body?.url);
 
     if (!result.ok) {
       res
         .status(errorStatus[result.code])
         .json({ error: { code: result.code } });
+      return;
+    }
+
+    if (allowSessionRestore) {
+      const { data, metadata } = result.response;
+      const cacheExpiresAt = new Date(
+        Date.parse(metadata.fetchedAt) + profileCacheTtlSeconds * 1_000,
+      ).toISOString();
+      res.status(200).json({ data, metadata: { ...metadata, cacheExpiresAt } });
       return;
     }
 

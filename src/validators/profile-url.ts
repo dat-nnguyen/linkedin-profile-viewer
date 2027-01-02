@@ -8,9 +8,14 @@ const LINKEDIN_HOSTS = new Set(["linkedin.com", "www.linkedin.com"]);
  * @returns The normalized URL without tracking or fragment, or null if invalid.
  */
 export function normalizeProfileUrl(input: string): URL | null {
-  const url = URL.parse(input.trim());
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+
   if (
-    !url ||
     url.protocol !== "https:" ||
     !LINKEDIN_HOSTS.has(url.hostname) ||
     url.port ||
