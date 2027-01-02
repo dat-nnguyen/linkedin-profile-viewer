@@ -47,6 +47,7 @@ describe("createInsightSocialProvider", () => {
 
   it.each([
     { status: 404, type: "RESOURCE_NOT_FOUND", code: "PROFILE_NOT_FOUND" },
+    { status: 402, type: "INSUFFICIENT_CREDITS", code: "INSUFFICIENT_CREDITS" },
     { status: 429, type: "RATE_LIMITED", code: "RATE_LIMITED" },
     { status: 429, type: "CONCURRENCY_LIMIT", code: "RATE_LIMITED" },
   ])("classifies $type as $code", async ({ status, type, code }) => {

@@ -4,6 +4,8 @@ I used ChatGPT to compare ways to get LinkedIn profile data and to understand th
 
 I wrote the first URL validator, Express setup, profile schema, and parts of the code that reads the provider response. Codex helped split the lookup into smaller parts, finish the provider connection, build the React view, and set up caching, tests, GitHub Actions, and Docker.
 
+Codex added the lookup count shown on the form using a free price quote from InsightSocial. It also added a separate error message for low credits and tests using made-up balances.
+
 ## What I changed after using AI
 
 - The first plan included a database and login. I dropped both because the app takes a link and shows a profile without creating an account or saving a history.

@@ -33,7 +33,7 @@ I chose InsightSocial's `/v1/linkedin/profile/all` endpoint because it accepts a
 
 ### Limits
 
-- The Free account I tested had 500 monthly credits shared between the API and exports. At 50 credits per lookup, that covers up to 10 lookups if the full balance goes to this app. All visitors share that balance. [InsightSocial credits](https://www.insightsocial.app/docs/credits)
+- The Free account I tested had 500 monthly credits shared between the API and exports. The form estimates how many new lookups the shared balance can cover using a free price quote. Cached results may still be available when the estimate reaches zero. [InsightSocial credits](https://www.insightsocial.app/docs/credits)
 - Some profiles may have missing or outdated details. The app shows what is available and uses initials if the photo cannot load.
 - New lookups depend on InsightSocial. The server waits up to 15 seconds for it. Render Free can also take time to start after being idle. [Render Free](https://render.com/docs/free)
 - The app sends the link to InsightSocial. Before hosting it publicly or turning on caching, check that your use allows displaying and storing the returned data. [InsightSocial terms](https://www.insightsocial.app/terms)

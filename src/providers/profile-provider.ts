@@ -5,6 +5,9 @@ export interface ProfileProvider {
   /** Source identifier included in successful lookup metadata. */
   readonly source: string;
 
+  /** Estimates how many fresh lookups fit in the shared budget, if known. */
+  getLookupQuota?(): Promise<number | null>;
+
   /**
    * @param profileUrl - The normalized LinkedIn profile URL.
    * @returns The profile returned by the source, mapped to the app's format.
@@ -16,6 +19,7 @@ export interface ProfileProvider {
 export type ProfileProviderErrorCode =
   | "PROFILE_RESTRICTED"
   | "PROFILE_NOT_FOUND"
+  | "INSUFFICIENT_CREDITS"
   | "RATE_LIMITED"
   | "INVALID_SOURCE_RESPONSE"
   | "SOURCE_TIMEOUT";

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { ProfileResponse } from "../../src/services/profile-service.ts";
+import { LookupQuota } from "./lookup-quota.tsx";
 import { lookupProfile } from "./profile-api.ts";
 import { ProfileView } from "./profile-view.tsx";
 import { rememberRecentProfile, restoreRecentProfile } from "./recent-profile.ts";
@@ -84,6 +85,7 @@ export function App() {
             {loading ? "Looking up…" : "Look up profile"}
           </button>
         </div>
+        <LookupQuota lookupInProgress={loading} />
         {state.status === "error" && (
           <p id="lookup-error" role="alert" className="mt-3 text-sm text-rose-800">
             {state.message}

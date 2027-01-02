@@ -24,6 +24,10 @@ export function createApp(
   app.get("/api/health", (_req, res) => {
     res.status(200).json({ status: "ok" });
   });
+  app.get("/api/profiles/quota", async (_req, res) => {
+    const remaining = await provider?.getLookupQuota?.();
+    res.set("Cache-Control", "no-store").json({ remaining: remaining ?? null });
+  });
   app.use(express.json({ limit: "8kb" }));
   app.post("/api/profiles/lookup", createProfileLookupHandler(provider, cache, allowSessionRestore));
   app.use(express.static(clientDist));
