@@ -1,7 +1,8 @@
 import type { RequestHandler } from "express";
+import type { ProfileCache } from "../cache/profile-cache.ts";
 import type { ProfileProvider } from "../providers/profile-provider.ts";
 import {
-  lookupProfile,
+  createProfileLookup,
   type ProfileLookupError,
 } from "../services/profile-service.ts";
 
@@ -20,13 +21,16 @@ const errorStatus: Record<ProfileLookupError, number> = {
  * Adapts the profile lookup service to the Express endpoint.
  *
  * @param provider - The source to pass to the service, if configured.
+ * @param cache - The optional profile cache to pass to the service.
  * @returns A handler that reads the request URL and sends the JSON response.
  */
 export function createProfileLookupHandler(
   provider?: ProfileProvider,
+  cache?: ProfileCache,
 ): RequestHandler {
+  const lookupProfile = createProfileLookup(provider, cache);
   return async (req, res) => {
-    const result = await lookupProfile(req.body?.url, provider);
+    const result = await lookupProfile(req.body?.url);
 
     if (!result.ok) {
       res

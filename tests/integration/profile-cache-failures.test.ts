@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { createApp } from "../../src/app.ts";
 import {
-  createAppWithCache,
   createMemoryCache,
   createProvider,
   exampleProfile,
@@ -12,7 +12,7 @@ describe("Profile cache failure handling", () => {
   it("skips the cache and provider for an invalid URL", async () => {
     const provider = createProvider();
     const cache = createMemoryCache();
-    const app = createAppWithCache(provider, cache);
+    const app = createApp(provider, cache);
 
     await postLookup(app, "https://example.test/in/example").expect(400, {
       error: { code: "INVALID_URL" },
@@ -23,12 +23,12 @@ describe("Profile cache failure handling", () => {
     expect(provider.lookup).not.toHaveBeenCalled();
   });
 
-  it.fails("returns a fresh profile when cache reads and writes fail", async () => {
+  it("returns a fresh profile when cache reads and writes fail", async () => {
     const provider = createProvider();
     const cache = createMemoryCache();
     cache.get.mockRejectedValue(new Error("Cache read failed"));
     cache.set.mockRejectedValue(new Error("Cache write failed"));
-    const app = createAppWithCache(provider, cache);
+    const app = createApp(provider, cache);
 
     const response = await postLookup(app).expect(200);
 
@@ -39,11 +39,25 @@ describe("Profile cache failure handling", () => {
     expect(cache.set).toHaveBeenCalledTimes(1);
   });
 
-  it.fails("does not cache a failed provider lookup", async () => {
+  it("returns a fresh profile when cache operations do not respond", async () => {
+    const provider = createProvider();
+    const cache = createMemoryCache();
+    cache.get.mockImplementation(() => new Promise(() => {}));
+    cache.set.mockImplementation(() => new Promise<void>(() => {}));
+    const app = createApp(provider, cache);
+
+    const response = await postLookup(app).timeout({ deadline: 2_000 }).expect(200);
+
+    expect(response.body.data).toEqual(exampleProfile);
+    expect(response.body.metadata.cached).toBe(false);
+    expect(provider.lookup).toHaveBeenCalledExactlyOnceWith(profileUrl);
+  });
+
+  it("does not cache a failed provider lookup", async () => {
     const provider = createProvider();
     provider.lookup.mockRejectedValueOnce(new Error("Source unavailable"));
     const cache = createMemoryCache();
-    const app = createAppWithCache(provider, cache);
+    const app = createApp(provider, cache);
 
     await postLookup(app).expect(503, { error: { code: "SOURCE_UNAVAILABLE" } });
     expect(cache.set).not.toHaveBeenCalled();
@@ -54,11 +68,14 @@ describe("Profile cache failure handling", () => {
     expect(cache.set).toHaveBeenCalledTimes(1);
   });
 
-  it.fails("rejects a cached result that belongs to a different profile", async () => {
+  it.each([
+    { label: "a different profile", data: { ...exampleProfile, profileUrl: "https://www.linkedin.com/in/different" } },
+    { label: "a malformed profile", data: { ...exampleProfile, fullName: 42 } },
+  ])("rejects a cached result for $label", async ({ data }) => {
     const provider = createProvider();
     const cache = createMemoryCache();
     cache.get.mockResolvedValueOnce({
-      data: { ...exampleProfile, profileUrl: "https://www.linkedin.com/in/different" },
+      data,
       metadata: {
         source: provider.source,
         fetchedAt: "2026-12-31T00:00:00.000Z",
@@ -67,7 +84,7 @@ describe("Profile cache failure handling", () => {
         unavailableFields: ["photoUrl"],
       },
     });
-    const app = createAppWithCache(provider, cache);
+    const app = createApp(provider, cache);
 
     const response = await postLookup(app).expect(200);
 

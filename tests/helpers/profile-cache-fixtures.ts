@@ -1,14 +1,10 @@
 import request from "supertest";
 import { vi } from "vitest";
-import { createApp } from "../../src/app.ts";
+import type { createApp } from "../../src/app.ts";
+import type { ProfileCache } from "../../src/cache/profile-cache.ts";
 import type { Profile } from "../../src/profile.schema.ts";
 import type { ProfileProvider } from "../../src/providers/profile-provider.ts";
 import type { ProfileResponse } from "../../src/services/profile-service.ts";
-
-interface ProfileCache {
-  get(key: string): Promise<ProfileResponse | null>;
-  set(key: string, response: ProfileResponse, ttlSeconds: number): Promise<void>;
-}
 
 export const profileUrl = "https://www.linkedin.com/in/example";
 export const exampleProfile = {
@@ -20,12 +16,6 @@ export const exampleProfile = {
   education: [],
   skills: ["TypeScript"],
 } satisfies Profile;
-
-/** The app signature the cache implementation will expose. */
-export const createAppWithCache: (
-  provider: ProfileProvider,
-  cache: ProfileCache,
-) => ReturnType<typeof createApp> = createApp;
 
 export function createProvider() {
   return {

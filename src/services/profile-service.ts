@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import * as z from "zod";
+import { tryCacheOperation, type ProfileCache } from "../cache/profile-cache.ts";
 import { ProfileSchema, type Profile } from "../profile.schema.ts";
 import {
   ProfileProviderError,
@@ -12,16 +15,18 @@ export type ProfileLookupError =
   | "SOURCE_UNAVAILABLE"
   | ProfileProviderErrorCode;
 
-export interface ProfileResponse {
-  data: Profile;
-  metadata: {
-    source: string;
-    fetchedAt: string;
-    cached: boolean;
-    completeness: "complete" | "partial";
-    unavailableFields: string[];
-  };
-}
+const profileResponseSchema = z.object({
+  data: ProfileSchema,
+  metadata: z.object({
+    source: z.string(),
+    fetchedAt: z.iso.datetime(),
+    cached: z.boolean(),
+    completeness: z.enum(["complete", "partial"]),
+    unavailableFields: z.array(z.string()),
+  }),
+});
+
+export type ProfileResponse = z.infer<typeof profileResponseSchema>;
 
 type ProfileLookupResult =
   | { ok: true; response: ProfileResponse }
@@ -35,31 +40,84 @@ const nullableFields = [
   "skills",
 ] as const;
 
+const cacheTtlSeconds = 3_600;
+
 /**
- * Looks up and validates a profile independently of HTTP. The returned identity
- * must match the requested URL. Missing optional photos do not affect completeness.
+ * Creates a lookup service with one set of in-flight requests per app instance.
  *
- * @param input - The untrusted profile URL from the caller.
- * @param provider - The data source, if configured.
- * @returns Validated profile data and metadata, or a classified lookup error.
+ * @param provider - The configured profile source.
+ * @param cache - An optional cache for validated profile responses.
+ * @returns A function that looks up an untrusted profile URL.
  */
-export async function lookupProfile(
-  input: unknown,
+export function createProfileLookup(
   provider?: ProfileProvider,
+  cache?: ProfileCache,
+) {
+  const inFlight = new Map<string, Promise<ProfileLookupResult>>();
+
+  return async function lookupProfile(input: unknown): Promise<ProfileLookupResult> {
+    const profileUrl = typeof input === "string" ? normalizeProfileUrl(input) : null;
+    if (!profileUrl) return { ok: false, code: "INVALID_URL" };
+    if (!provider) return { ok: false, code: "SOURCE_UNAVAILABLE" };
+    if (!cache) return fetchProfile(profileUrl.href, provider);
+
+    const digest = createHash("sha256")
+      .update(JSON.stringify([provider.source, profileUrl.href]))
+      .digest("hex");
+    const key = `linkedin-profile:v1:${digest}`;
+    const pending = inFlight.get(key);
+    if (pending) return pending;
+
+    const lookup = lookupWithCache(key, profileUrl.href, provider, cache);
+    inFlight.set(key, lookup);
+    try {
+      return await lookup;
+    } finally {
+      inFlight.delete(key);
+    }
+  };
+}
+
+async function lookupWithCache(
+  key: string,
+  profileUrl: string,
+  provider: ProfileProvider,
+  cache: ProfileCache,
 ): Promise<ProfileLookupResult> {
-  const profileUrl =
-    typeof input === "string" ? normalizeProfileUrl(input) : null;
-  if (profileUrl === null) {
-    return { ok: false, code: "INVALID_URL" };
+  const stored = await tryCacheOperation(() => cache.get(key));
+  const cached = profileResponseSchema.safeParse(stored);
+  if (
+    cached.success &&
+    cached.data.metadata.source === provider.source &&
+    matchesProfileUrl(cached.data.data, profileUrl)
+  ) {
+    return {
+      ok: true,
+      response: {
+        data: cached.data.data,
+        metadata: { ...cached.data.metadata, cached: true },
+      },
+    };
   }
 
-  if (!provider) {
-    return { ok: false, code: "SOURCE_UNAVAILABLE" };
+  const result = await fetchProfile(profileUrl, provider);
+  if (result.ok) {
+    await tryCacheOperation(() => cache.set(key, result.response, cacheTtlSeconds));
   }
+  return result;
+}
 
+function matchesProfileUrl(profile: Profile, profileUrl: string) {
+  return normalizeProfileUrl(profile.profileUrl)?.href === profileUrl;
+}
+
+async function fetchProfile(
+  profileUrl: string,
+  provider: ProfileProvider,
+): Promise<ProfileLookupResult> {
   let rawProfile: unknown;
   try {
-    rawProfile = await provider.lookup(profileUrl.href);
+    rawProfile = await provider.lookup(profileUrl);
   } catch (error) {
     if (error instanceof ProfileProviderError) {
       return { ok: false, code: error.code };
@@ -68,16 +126,11 @@ export async function lookupProfile(
   }
 
   const parsed = ProfileSchema.safeParse(rawProfile);
-  if (!parsed.success) {
+  if (!parsed.success || !matchesProfileUrl(parsed.data, profileUrl)) {
     return { ok: false, code: "INVALID_SOURCE_RESPONSE" };
   }
 
   const profile = parsed.data;
-  const returnedUrl = normalizeProfileUrl(profile.profileUrl);
-  if (returnedUrl?.href !== profileUrl.href) {
-    return { ok: false, code: "INVALID_SOURCE_RESPONSE" };
-  }
-
   const unavailableFields = nullableFields.filter(
     (field) => profile[field] === null,
   );
