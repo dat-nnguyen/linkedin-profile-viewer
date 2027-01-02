@@ -3,7 +3,7 @@
 ## Mission and context
 
 - This is a take-home interview project: LinkedIn Profile Viewer. The developer must understand every submitted line and be ready to explain it and make a live change.
-- Read `PROJECT_CONTEXT.md` for the interview brief, scope, acceptance criteria, and original plan. Consult `README.md` for the implemented architecture, data-source evidence, setup, and limitations.
+- Read `README.md` for the project scope, implemented architecture, data-source evidence, setup, and limitations.
 - Prioritize working must-haves and interview understanding over stretch goals or architecture complexity. Implement one approved phase at a time; do not start the next phase automatically.
 
 ## Agreed technology and boundaries
